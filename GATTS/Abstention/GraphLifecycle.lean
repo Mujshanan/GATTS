@@ -15,6 +15,9 @@ closure.
 
 namespace GATTS.Abstention
 
+universe u
+variable {Evidence : Type u}
+
 open GATTS.CMI
 
 /-- A versioned snapshot of one proof obligation. -/
@@ -81,16 +84,20 @@ theorem affected_prerequisite_blocks_dependent_inheritance
   exact invalidation_propagates G roots hPrerequisiteAffected hDependency
 
 /--
-A graph-level selective-recovery fact: an unaffected node is outside the
-invalidation closure. This is necessary, but not sufficient, for inheritance;
-the StateLifecycle preservation witness remains mandatory.
+An unaffected node cannot be invalidated by a transition that changes only
+its revision. This is necessary, but not sufficient, for inheritance; the
+StateLifecycle preservation witness remains mandatory.
 -/
-theorem unaffected_node_outside_invalidation
+theorem unaffected_node_no_graph_invalidation
     (G : DependencyGraph)
     (roots : List Obligation)
-    (node : Obligation)
-    (hUnaffected : ¬ Affected G roots node) :
-    ¬ Affected G roots node :=
-  hUnaffected
+    {oldState newState : NodeSnapshot}
+    (hSameNode : oldState.obligation = newState.obligation)
+    (hUnaffected : ¬ Affected G roots oldState.obligation) :
+    ¬ graphInvalidates G roots oldState newState := by
+  intro hInvalid
+  exact hUnaffected (by
+    rcases hInvalid with ⟨_, _, hAffected⟩
+    simpa [hSameNode] using hAffected)
 
 end GATTS.Abstention
