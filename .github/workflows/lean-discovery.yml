@@ -1,0 +1,32 @@
+name: Lean theorem discovery (non-gating)
+
+on:
+  push:
+    branches: [tools/lean-verification-stack-v1]
+  workflow_dispatch:
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install LeanExplore read-only client
+        run: python -m pip install lean-explore
+      - name: Search for existing well-founded and finite-list lemmas
+        run: |
+          {
+            echo "## Search: well-founded induction and Nat ranks"
+            lean-explore search "well-founded induction on natural numbers and rank functions" --limit 10 --package Lean
+            echo
+            echo "## Search: List.all boolean correctness"
+            lean-explore search "List.all_eq_true and decide boolean proposition correctness" --limit 10 --package Lean
+          } | tee lean-explore-results.txt
+      - name: Upload discovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-explore-discovery
+          path: lean-explore-results.txt
+          if-no-files-found: error
