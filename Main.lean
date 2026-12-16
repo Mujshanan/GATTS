@@ -14,6 +14,7 @@ import GATTS.Abstention.GraphLifecycle
 import GATTS.Abstention.ConflictBoundary
 import GATTS.Abstention.FiniteWellFounded
 import GATTS.Abstention.RuntimeSafety
+import GATTS.Abstention.StatisticalCoverage
 
 open GATTS.CMI
 
@@ -22,4 +23,4 @@ def main : IO Unit := do
   IO.println s!"m+5 mismatch with no replacement: {reprStr (decideDisposition false none)}"
   IO.println s!"verified replacement: {reprStr (decideDisposition false (some (true, true)))}"
   IO.println s!"pressure-flux replacement pending audit: {reprStr (decideDisposition false none)}"
-  IO.println "AB-01 through AB-06 abstention and evidence lifecycle modules imported."
+  IO.println "AB-01 through AB-07 abstention, evidence lifecycle, and statistical coverage modules imported."
