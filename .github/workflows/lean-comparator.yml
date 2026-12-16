@@ -22,7 +22,7 @@ jobs:
           build: false
       - name: Register challenge module for this isolated comparator job
         run: printf '\nlean_lib GATTSChallenge\n' >> lakefile.lean
-      - name: Compare solution against independently authored challenge
+      - name: Compare solution against separately maintained challenge statement
         run: lake comparator --paranoid --json
 
   trust-cone:
