@@ -2,7 +2,7 @@ name: Lean theorem discovery (non-gating)
 
 on:
   push:
-    branches: [tools/lean-verification-stack-v1]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
