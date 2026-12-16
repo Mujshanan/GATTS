@@ -55,7 +55,7 @@ structure StatisticalCoverageCertificate
   tie_break_witness : tieBreakValid
   rankUniform : calibration.rankSuccesses = calibration.threshold + 1
   threshold_sufficient :
-    requirement.numerator * calibration.totalRanks ≤
+    requirement.numerator * (calibration.calibrationSize + 1) ≤
       (calibration.threshold + 1) * requirement.denominator
 
 /--
@@ -71,7 +71,7 @@ theorem finite_rank_coverage
       StatisticalCoverageCertificate calibration requirement) :
     requirement.numerator * calibration.totalRanks ≤
       calibration.rankSuccesses * requirement.denominator := by
-  rw [certificate.rankUniform]
+  rw [certificate.totalRanks_eq, certificate.rankUniform]
   exact certificate.threshold_sufficient
 
 /-- A statistical decision either carries the coverage proof or abstains. -/
@@ -129,17 +129,5 @@ theorem missing_calibration_abstains
       .abstain AbstainCode.missingEvidence := by
   simp [decideStatisticalCoverage]
 
-/--
-The statistical layer does not itself certify any particular test example.
-Its guarantee is only the finite-rank marginal coverage inequality above.
--/
-theorem statistical_coverage_is_not_individual_truth
-    (calibration : FiniteRankCalibration)
-    (requirement : CoverageRequirement)
-    (candidate : Option
-      (StatisticalCoverageCertificate calibration requirement))
-    (shifted : Bool) :
-    ∃ decision : StatisticalDecision calibration requirement, True := by
-  exact ⟨decideStatisticalCoverage calibration requirement candidate shifted, True.intro⟩
 
 end GATTS.Abstention
