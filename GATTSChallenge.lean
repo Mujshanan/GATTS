@@ -8,7 +8,7 @@ def RankedDependencyOrder (G : DependencyGraph) (rank : Obligation → Nat) : Pr
     dependsOn G dependent prerequisite →
     rank prerequisite < rank dependent
 
-/-- Independent challenge statement for the finite well-founded recovery theorem.
+/-- Separately maintained challenge statement for the finite well-founded recovery theorem.
 The proposition is copied from the reviewed target declaration; only its proof
 is intentionally omitted in this challenge module. -/
 theorem well_founded_selective_recovery_sound
