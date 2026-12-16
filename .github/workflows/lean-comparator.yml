@@ -1,0 +1,38 @@
+name: Lean comparator and trust audit
+
+on:
+  push:
+    branches: [main, tools/lean-verification-stack-v1]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  comparator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Lean 4.35.0 audit toolchain
+        run: echo 'leanprover/lean4:v4.35.0' > lean-toolchain
+      - name: Install comparator sandbox
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bubblewrap
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+      - name: Register challenge module for this isolated comparator job
+        run: printf '\nlean_lib GATTSChallenge\n' >> lakefile.lean
+      - name: Compare solution against independently authored challenge
+        run: lake comparator --paranoid --json
+
+  trust-cone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Lean 4.35.0 audit toolchain
+        run: echo 'leanprover/lean4:v4.35.0' > lean-toolchain
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+      - name: Print theorem axiom dependencies
+        run: lake env lean GATTS/TrustAudit.lean
