@@ -10,6 +10,7 @@ import GATTS.ClaimSemantics
 import GATTS.CMIApplication
 import GATTS.Abstention.Certification
 import GATTS.Abstention.StateLifecycle
+import GATTS.Abstention.GraphLifecycle
 
 open GATTS.CMI
 
