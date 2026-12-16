@@ -1,0 +1,12 @@
+{
+  "challenge_module": "GATTSChallenge",
+  "solution_module": "GATTS.WellFoundedRecovery",
+  "theorem_names": [
+    "GATTS.CMI.well_founded_selective_recovery_sound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
