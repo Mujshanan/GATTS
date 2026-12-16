@@ -1,0 +1,18 @@
+import GATTS.Obligations
+import GATTS.Benchmark
+import GATTS.Recovery
+import GATTS.ProofCarrying
+import GATTS.WellFoundedRecovery
+import GATTS.RankCertificate
+import GATTS.RankChecker
+import GATTS.TopologicalProducer
+import GATTS.ClaimSemantics
+import GATTS.CMIApplication
+
+open GATTS.CMI
+
+def main : IO Unit := do
+  IO.println "GATTS migrated foundation loaded."
+  IO.println s!"m+5 mismatch with no replacement: {reprStr (decideDisposition false none)}"
+  IO.println s!"verified replacement: {reprStr (decideDisposition false (some (true, true)))}"
+  IO.println s!"pressure-flux replacement pending audit: {reprStr (decideDisposition false none)}"
