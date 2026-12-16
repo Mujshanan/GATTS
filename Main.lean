@@ -8,6 +8,7 @@ import GATTS.RankChecker
 import GATTS.TopologicalProducer
 import GATTS.ClaimSemantics
 import GATTS.CMIApplication
+import GATTS.Abstention.Certification
 
 open GATTS.CMI
 
@@ -16,3 +17,4 @@ def main : IO Unit := do
   IO.println s!"m+5 mismatch with no replacement: {reprStr (decideDisposition false none)}"
   IO.println s!"verified replacement: {reprStr (decideDisposition false (some (true, true)))}"
   IO.println s!"pressure-flux replacement pending audit: {reprStr (decideDisposition false none)}"
+  IO.println "AB-01 state-indexed abstention certification kernel imported."
