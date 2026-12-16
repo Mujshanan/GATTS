@@ -108,3 +108,16 @@ The `ACE/SemantEq` labels from earlier brainstorming are not added as dependenci
 ## Trust rule
 
 GATTS is the adaptive orchestrator. A tool can propose a lemma, inspect dependencies, export declarations, or check proof terms. Only the declared proof checker establishes acceptance of the formal proposition; CAL separately validates evidence integrity and provenance; manuscript-to-formal correspondence remains a distinct obligation.
+
+
+## 9. Active comparator and trust-audit workflow
+
+The `tools/lean-verification-stack-v1` branch adds:
+- `GATTSChallenge.lean`: a challenge-side copy of the exact proposition for `well_founded_selective_recovery_sound`, with the proof intentionally left as a challenge hole.
+- `comparator.json`: fixes the challenge module, solution module, theorem name and permitted standard axioms.
+- `GATTS/TrustAudit.lean`: prints axiom dependencies for the principal proof-carrying, recovery, ranking and finite-producer theorems.
+- `.github/workflows/lean-comparator.yml`: runs `lake comparator --paranoid --json` on Lean 4.35.0 in a clean, sandbox-capable Linux job, and separately prints the theorem trust-cone report.
+
+The comparator job registers the challenge library only in its isolated CI checkout. The challenge contains `sorry` by design and is not included in the normal library's default paranoid-check target. The challenge statement still requires independent human review for correspondence to the intended mathematical claim.
+
+The Lean 4.19.0 pinned build and the existing Lean 4.35.0 `lake check --paranoid` lane remain separate.
