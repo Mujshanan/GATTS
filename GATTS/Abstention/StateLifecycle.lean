@@ -85,31 +85,31 @@ inductive EvidenceDisposition (oldState newState : State) where
       (notInvalidating : ¬ Invalidates oldState newState)
       (preservation : PreservationWitness Claim Assumptions EvidenceValid
         oldState newState) :
-      EvidenceDisposition Claim Assumptions EvidenceValid Reason
+      EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
         oldState newState
   | recertificationRequired (reason : Reason) :
-      EvidenceDisposition Claim Assumptions EvidenceValid Reason
+      EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
         oldState newState
   | withdrawn (reason : Reason) :
-      EvidenceDisposition Claim Assumptions EvidenceValid Reason
+      EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
         oldState newState
 
 def isInherited
-    (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
+    (d : EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
       oldState newState) : Prop :=
   match d with
   | .inherited _ _ => True
   | _ => False
 
 def isRecertificationRequired
-    (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
+    (d : EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
       oldState newState) : Prop :=
   match d with
   | .recertificationRequired _ => True
   | _ => False
 
 def isWithdrawn
-    (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
+    (d : EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
       oldState newState) : Prop :=
   match d with
   | .withdrawn _ => True
@@ -117,10 +117,10 @@ def isWithdrawn
 
 /-- An invalidating transition cannot be assigned the inherited disposition. -/
 theorem invalidation_blocks_inheritance
-    (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
+    (d : EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
       oldState newState)
     (hInvalid : Invalidates oldState newState) :
-    ¬ isInherited Claim Assumptions EvidenceValid Reason d := by
+    ¬ isInherited Claim Assumptions EvidenceValid Invalidates Reason d := by
   cases d with
   | inherited hNotInvalid _ =>
       exact hNotInvalid hInvalid
@@ -133,7 +133,7 @@ theorem invalidation_blocks_inheritance
 def applyPassDisposition
     {oldState newState : State}
     (oldCert : PassCertificate Claim Assumptions EvidenceValid oldState)
-    (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
+    (d : EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
       oldState newState) :
     Option (PassCertificate Claim Assumptions EvidenceValid newState) :=
   match d with
@@ -146,7 +146,7 @@ def applyPassDisposition
 theorem invalidation_blocks_pass_transfer
     {oldState newState : State}
     (oldCert : PassCertificate Claim Assumptions EvidenceValid oldState)
-    (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
+    (d : EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
       oldState newState)
     (hInvalid : Invalidates oldState newState) :
     applyPassDisposition Claim Assumptions EvidenceValid Invalidates Reason
@@ -163,7 +163,7 @@ theorem invalidation_blocks_pass_transfer
 def applyFailDisposition
     {oldState newState : State}
     (oldCert : FailCertificate Claim Assumptions EvidenceValid oldState)
-    (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
+    (d : EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
       oldState newState) :
     Option (FailCertificate Claim Assumptions EvidenceValid newState) :=
   match d with
@@ -176,7 +176,7 @@ def applyFailDisposition
 theorem invalidation_blocks_fail_transfer
     {oldState newState : State}
     (oldCert : FailCertificate Claim Assumptions EvidenceValid oldState)
-    (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
+    (d : EvidenceDisposition Claim Assumptions EvidenceValid Invalidates Reason
       oldState newState)
     (hInvalid : Invalidates oldState newState) :
     applyFailDisposition Claim Assumptions EvidenceValid Invalidates Reason
