@@ -1,0 +1,19 @@
+name: Lean independent audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  paranoid-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lean-version: leanprover/lean4:v4.35.0
+          build: true
+      - name: Run independent paranoid checker suite
+        run: lake check --paranoid
