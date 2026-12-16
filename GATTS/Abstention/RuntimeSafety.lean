@@ -13,7 +13,7 @@ execution conformance remain obligations of the runtime adapter.
 
 namespace GATTS.Abstention
 
-universe u
+universe u v w
 
 /-- Runtime actions selected from a certified three-outcome verdict. -/
 inductive RuntimeAction where
@@ -70,7 +70,7 @@ theorem abstention_executes_fallback
     (EvidenceValid : Evidence → State → Prop)
     {s : State} (reason : Reason) :
     executeRuntimeVerdict adapter Claim Assumptions EvidenceValid
-      (.abstain reason) = adapter.fallbackState s := by
+      (s := s) (.abstain reason) = adapter.fallbackState s := by
   simp [executeRuntimeVerdict, actionForVerdict,
     adapter.fallbackConforms]
 
@@ -97,7 +97,7 @@ theorem fail_halts_safely
     (EvidenceValid : Evidence → State → Prop)
     {s : State} (certificate : FailCertificate Claim Assumptions EvidenceValid s) :
     Safe (executeRuntimeVerdict adapter Claim Assumptions EvidenceValid
-      (.fail certificate)) := by
+      (s := s) (.fail certificate)) := by
   simp [executeRuntimeVerdict, actionForVerdict,
     adapter.haltConforms, adapter.haltSafe]
 
@@ -112,7 +112,7 @@ theorem pass_preserves_existing_safety
     {s : State} (certificate : PassCertificate Claim Assumptions EvidenceValid s)
     (hSafe : Safe s) :
     Safe (executeRuntimeVerdict adapter Claim Assumptions EvidenceValid
-      (.pass certificate)) := by
+      (s := s) (.pass certificate)) := by
   simpa [executeRuntimeVerdict, actionForVerdict] using hSafe
 
 end GATTS.Abstention
