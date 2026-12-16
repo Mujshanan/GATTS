@@ -23,6 +23,7 @@ variable
   (Claim : State → Prop)
   (Assumptions : State → Prop)
   (EvidenceValid : Evidence → State → Prop)
+  (Invalidates : State → State → Prop)
 
 /--
 A preservation witness for a transition from an old state to a new state.
@@ -71,10 +72,6 @@ def inheritFail
       (oldCert.refutes (preservation.assumptionsBack hAssumptions)
         oldCert.evidence_valid)) hClaim
 
-/-- A domain- or contract-specific predicate identifying invalidating changes. -/
-def Invalidates (oldState newState : State) : Prop :=
-  True
-
 /--
 ASTT disposition for evidence across a state transition.
 
@@ -85,8 +82,7 @@ Re-certification and withdrawal are explicit alternatives.
 -/
 inductive EvidenceDisposition (oldState newState : State) where
   | inherited
-      (notInvalidating : ¬ Invalidates Claim Assumptions EvidenceValid
-        oldState newState)
+      (notInvalidating : ¬ Invalidates oldState newState)
       (preservation : PreservationWitness Claim Assumptions EvidenceValid
         oldState newState) :
       EvidenceDisposition Claim Assumptions EvidenceValid Reason
@@ -123,8 +119,7 @@ def isWithdrawn
 theorem invalidation_blocks_inheritance
     (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
       oldState newState)
-    (hInvalid : Invalidates Claim Assumptions EvidenceValid
-      oldState newState) :
+    (hInvalid : Invalidates oldState newState) :
     ¬ isInherited Claim Assumptions EvidenceValid Reason d := by
   cases d with
   | inherited hNotInvalid _ =>
