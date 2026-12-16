@@ -1,0 +1,37 @@
+name: Lean dependency audit
+
+on:
+  push:
+    branches: [main, tools/lean-verification-stack-v1]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Lean 4.29.0 for the pinned auditor
+        run: echo 'leanprover/lean4:v4.29.0' > lean-toolchain
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+      - name: Fetch pinned lean4-dep-audit
+        run: |
+          git clone https://github.com/levzlotnik/lean4-dep-audit.git /tmp/lean4-dep-audit
+          git -C /tmp/lean4-dep-audit checkout 5289de326e9b5a60e805f0a3f0b51cc2b73b57a3
+      - name: Build dependency auditor
+        working-directory: /tmp/lean4-dep-audit
+        run: lake build
+      - name: Audit selected theorem dependency cone
+        run: |
+          LEAN_PATH="$GITHUB_WORKSPACE/.lake/build/lib/lean" \
+            /tmp/lean4-dep-audit/.lake/build/bin/audit GATTS.CMI.well_founded_selective_recovery_sound \
+            --import GATTS.WellFoundedRecovery --config standard --format json \
+            | tee lean-dependency-audit.json
+      - name: Upload dependency audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-dependency-audit
+          path: lean-dependency-audit.json
+          if-no-files-found: error

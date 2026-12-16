@@ -1,0 +1,72 @@
+name: Lean comparator and trust audit
+
+on:
+  push:
+    branches: [main, tools/lean-verification-stack-v1]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  comparator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Lean 4.35.0 audit toolchain
+        run: echo 'leanprover/lean4:v4.35.0' > lean-toolchain
+      - name: Install comparator sandbox
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bubblewrap
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+      - name: Ensure comparator starts from a clean build
+        run: rm -rf .lake
+      - name: Register challenge module for this isolated comparator job
+        run: printf '\nlean_lib GATTSChallenge\n' >> lakefile.lean
+      - name: Compare solution against separately maintained challenge statement
+        run: lake comparator --paranoid --json
+
+      - name: Negative test — comparator must reject a mismatched theorem
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("GATTSChallenge.lean")
+          s = p.read_text()
+          old = "∀ o, o ∈ accepted → Target o := by"
+          new = "∀ o, o ∈ accepted → False := by"
+          if s.count(old) != 1:
+              raise SystemExit("Could not identify exactly one GATTS challenge statement")
+          p.write_text(s.replace(old, new, 1))
+          PY
+          rm -rf .lake
+          set +e
+          lake comparator --paranoid --json > comparator-negative.json
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "Expected comparator rejection (exit 1), got $status"
+            cat comparator-negative.json
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("comparator-negative.json").read_text())
+          if report.get("judgement") != "rejected":
+              raise SystemExit(f"Expected rejected judgement, got {report.get('judgement')!r}")
+          print("PASS: comparator rejected the deliberately mismatched GATTS theorem.")
+          PY
+
+  trust-cone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Lean 4.35.0 audit toolchain
+        run: echo 'leanprover/lean4:v4.35.0' > lean-toolchain
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+      - name: Print theorem axiom dependencies
+        run: lake env lean GATTS/TrustAudit.lean
