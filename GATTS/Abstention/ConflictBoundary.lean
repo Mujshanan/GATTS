@@ -75,6 +75,29 @@ theorem conflict_retains_both_evidence_ids
 def conflictAbstentionCode : AbstainCode :=
   AbstainCode.conflictingEvidence
 
+/-- An unresolved operational conflict deterministically produces ABSTAIN. -/
+def unresolvedConflictVerdict
+    {State : Type u} {Evidence : Type v}
+    (Claim : State → Prop)
+    (Assumptions : State → Prop)
+    (EvidenceValid : Evidence → State → Prop)
+    (state : State)
+    (_conflict : EvidenceConflict) :
+    Verdict Claim Assumptions EvidenceValid AbstainCode state :=
+  .abstain AbstainCode.conflictingEvidence
+
+/-- The conflict policy cannot silently emit PASS or FAIL. -/
+theorem unresolved_conflict_is_abstain
+    {State : Type u} {Evidence : Type v}
+    (Claim : State → Prop)
+    (Assumptions : State → Prop)
+    (EvidenceValid : Evidence → State → Prop)
+    (state : State)
+    (conflict : EvidenceConflict) :
+    isAbstain Claim Assumptions EvidenceValid AbstainCode
+      (unresolvedConflictVerdict Claim Assumptions EvidenceValid state conflict) := by
+  rfl
+
 /--
 A validator's Boolean output is sound only relative to an explicit proof
 contract. Merely using two different validator identifiers proves nothing.
