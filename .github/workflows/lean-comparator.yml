@@ -20,6 +20,8 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: false
+      - name: Ensure comparator starts from a clean build
+        run: rm -rf .lake
       - name: Register challenge module for this isolated comparator job
         run: printf '\nlean_lib GATTSChallenge\n' >> lakefile.lean
       - name: Compare solution against separately maintained challenge statement
