@@ -27,13 +27,13 @@ variable
 structure PassCertificate (s : State) where
   evidence : Evidence
   evidence_valid : EvidenceValid evidence s
-  establishes : Assumptions s → Claim s
+  establishes : Assumptions s → EvidenceValid evidence s → Claim s
 
 /-- A FAIL certificate for one exact state. -/
 structure FailCertificate (s : State) where
   evidence : Evidence
   evidence_valid : EvidenceValid evidence s
-  refutes : Assumptions s → ¬ Claim s
+  refutes : Assumptions s → EvidenceValid evidence s → ¬ Claim s
 
 /-- A three-outcome verdict indexed by the state being assessed. -/
 inductive Verdict (s : State) where
@@ -68,7 +68,7 @@ theorem pass_sound
   cases v with
   | pass cert =>
       intro _
-      exact cert.establishes hA
+      exact cert.establishes hA cert.evidence_valid
   | fail _ =>
       simp [isPass]
   | abstain _ =>
@@ -85,7 +85,7 @@ theorem fail_sound
       simp [isFail]
   | fail cert =>
       intro _
-      exact cert.refutes hA
+      exact cert.refutes hA cert.evidence_valid
   | abstain _ =>
       simp [isFail]
 
@@ -105,8 +105,8 @@ theorem certificate_conflict_impossible
     (f : FailCertificate Claim Assumptions EvidenceValid s)
     (hA : Assumptions s) :
     False := by
-  have hp : Claim s := p.establishes hA
-  have hf : ¬ Claim s := f.refutes hA
+  have hp : Claim s := p.establishes hA p.evidence_valid
+  have hf : ¬ Claim s := f.refutes hA f.evidence_valid
   exact hf hp
 
 /-- An abstention is not a PASS assertion. -/
