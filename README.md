@@ -50,3 +50,9 @@ lake exe gatts
 4. Replace provisional dependencies with audited, source-derived witnesses.
 5. Define a versioned certificate interface with CAP and CAL.
 6. Add non-CMI benchmarks and fixed-budget comparisons.
+
+## Lean tooling
+
+See [Lean tooling and verification stack](docs/LEAN_TOOLING.md). The pinned Lean 4.19.0 build remains the compatibility baseline. A separate Lean 4.35.0 `lake check --paranoid` CI lane is enabled:
+
+- [Independent audit workflow](https://github.com/Mujshanan/GATTS/actions/workflows/lean-independent-audit.yml)
