@@ -11,6 +11,7 @@ import GATTS.CMIApplication
 import GATTS.Abstention.Certification
 import GATTS.Abstention.StateLifecycle
 import GATTS.Abstention.GraphLifecycle
+import GATTS.Abstention.ConflictBoundary
 
 open GATTS.CMI
 
@@ -19,4 +20,4 @@ def main : IO Unit := do
   IO.println s!"m+5 mismatch with no replacement: {reprStr (decideDisposition false none)}"
   IO.println s!"verified replacement: {reprStr (decideDisposition false (some (true, true)))}"
   IO.println s!"pressure-flux replacement pending audit: {reprStr (decideDisposition false none)}"
-  IO.println "AB-01/AB-02 certification and state-lifecycle modules imported."
+  IO.println "AB-01 through AB-04 abstention and evidence lifecycle modules imported."
