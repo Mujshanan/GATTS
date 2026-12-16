@@ -107,14 +107,4 @@ theorem trusted_validation_sound
     EvidenceValid v.evidence v.state :=
   v.soundness v.validator v.evidence v.state v.accepted
 
-/--
-Distinct validator identifiers do not imply independent correctness.
-This theorem makes the non-implication explicit: the identifiers are merely
-metadata and carry no proof of ValidatorSound.
--/
-theorem validator_identity_is_not_soundness
-    (a b : EvidenceSubmission)
-    (hDifferent : a.validatorId ≠ b.validatorId) :
-    a.validatorId ≠ b.validatorId := hDifferent
-
 end GATTS.Abstention
