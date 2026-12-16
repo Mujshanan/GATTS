@@ -142,6 +142,23 @@ def applyPassDisposition
   | .recertificationRequired _ => none
   | .withdrawn _ => none
 
+/-- An invalidating transition yields no inherited PASS certificate. -/
+theorem invalidation_blocks_pass_transfer
+    {oldState newState : State}
+    (oldCert : PassCertificate Claim Assumptions EvidenceValid oldState)
+    (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
+      oldState newState)
+    (hInvalid : Invalidates oldState newState) :
+    applyPassDisposition Claim Assumptions EvidenceValid Invalidates Reason
+      oldCert d = none := by
+  cases d with
+  | inherited hNotInvalid _ =>
+      exact False.elim (hNotInvalid hInvalid)
+  | recertificationRequired _ =>
+      rfl
+  | withdrawn _ =>
+      rfl
+
 /-- Only the inherited disposition transports an old FAIL certificate. -/
 def applyFailDisposition
     {oldState newState : State}
@@ -154,6 +171,23 @@ def applyFailDisposition
       EvidenceValid oldCert preservation)
   | .recertificationRequired _ => none
   | .withdrawn _ => none
+
+/-- An invalidating transition yields no inherited FAIL certificate. -/
+theorem invalidation_blocks_fail_transfer
+    {oldState newState : State}
+    (oldCert : FailCertificate Claim Assumptions EvidenceValid oldState)
+    (d : EvidenceDisposition Claim Assumptions EvidenceValid Reason
+      oldState newState)
+    (hInvalid : Invalidates oldState newState) :
+    applyFailDisposition Claim Assumptions EvidenceValid Invalidates Reason
+      oldCert d = none := by
+  cases d with
+  | inherited hNotInvalid _ =>
+      exact False.elim (hNotInvalid hInvalid)
+  | recertificationRequired _ =>
+      rfl
+  | withdrawn _ =>
+      rfl
 
 /--
 The operational fingerprint is metadata. Equality of fingerprints is
