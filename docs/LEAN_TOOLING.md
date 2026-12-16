@@ -118,7 +118,7 @@ The `tools/lean-verification-stack-v1` branch adds:
 - `GATTS/TrustAudit.lean`: prints axiom dependencies for the principal proof-carrying, recovery, ranking and finite-producer theorems.
 - `.github/workflows/lean-comparator.yml`: runs `lake comparator --paranoid --json` on Lean 4.35.0 in a clean, sandbox-capable Linux job, and separately prints the theorem trust-cone report.
 
-The comparator job registers the challenge library only in its isolated CI checkout. The challenge contains `sorry` by design and is not included in the normal library's default paranoid-check target. The challenge statement still requires independent human review for correspondence to the intended mathematical claim.
+The comparator job registers the challenge library only in its isolated CI checkout. The challenge contains `sorry` by design and is not included in the normal library's default paranoid-check target. The challenge statement is not third-party-authored: it is a separate copy of the solution target. A human reviewer must validate its correspondence to the intended mathematical claim before relying on it as an independent specification.
 
 The Lean 4.19.0 pinned build and the existing Lean 4.35.0 `lake check --paranoid` lane remain separate.
 
