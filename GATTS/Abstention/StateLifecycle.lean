@@ -17,7 +17,7 @@ universe u v w
 
 variable {State : Type u}
 variable {Evidence : Type v}
-variable {Reason : Type w}
+variable (Reason : Type w)
 
 variable
   (Claim : State → Prop)
