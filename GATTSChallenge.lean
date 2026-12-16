@@ -2,6 +2,12 @@ import GATTS.ProofCarrying
 
 namespace GATTS.CMI
 
+/-- Challenge-side definition of the well-founded ranking condition. -/
+def RankedDependencyOrder (G : DependencyGraph) (rank : Obligation → Nat) : Prop :=
+  ∀ dependent prerequisite,
+    dependsOn G dependent prerequisite →
+    rank prerequisite < rank dependent
+
 /-- Independent challenge statement for the finite well-founded recovery theorem.
 The proposition is copied from the reviewed target declaration; only its proof
 is intentionally omitted in this challenge module. -/
