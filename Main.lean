@@ -9,6 +9,7 @@ import GATTS.TopologicalProducer
 import GATTS.ClaimSemantics
 import GATTS.CMIApplication
 import GATTS.Abstention.Certification
+import GATTS.Abstention.StateLifecycle
 
 open GATTS.CMI
 
