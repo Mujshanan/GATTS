@@ -1,0 +1,110 @@
+# Lean tooling stack for GATTS
+
+This document records which Lean ecosystem tools belong in the GATTS workflow, what they are trusted to do, and what is not yet enabled. Tools are classified by role; installing a tool does not make its output a proof.
+
+## 1. Pinned development baseline
+
+Current project toolchain: Lean 4.19.0 (see `lean-toolchain`).
+
+Required local commands:
+
+```bash
+lake build
+lake exe gatts
+```
+
+Use elan to manage toolchains and the Lean 4 VS Code extension for interactive development. Do not silently change the pinned toolchain while migrating the existing GATTS-CMI proof source.
+
+## 2. Kernel and independent proof checking
+
+### Current baseline
+- Lean's kernel checks elaborated proof terms during compilation.
+- Record important theorem dependencies with `#print axioms theoremName` and inspect suspicious declarations and imported assumptions.
+- Keep the successful Lean 4.19.0 build as the compatibility baseline.
+
+### Newer independent-checking lane
+Lean 4.35.0 introduced the integrated `lake check` / `lake comparator` workflow and bundles multiple checkers. The GATTS main toolchain remains 4.19.0 until compatibility is deliberately reviewed. A separate CI workflow tests the same source on Lean 4.35.0 and runs:
+
+```bash
+lake build
+lake check --paranoid
+```
+
+The paranoid check invokes Lean's checker stack, including leanchecker-paranoid, lean4lean, nanoda, con-leche, and con-ron. It is an additional assurance lane, not a replacement for the pinned baseline. Check the workflow result before claiming that a given commit passed it.
+
+Useful upstream references:
+- Lean Lake documentation: https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/
+- con-leche: https://github.com/leanprover/con-leche
+- con-ron: https://github.com/leanprover/con-ron
+- lean4lean: https://github.com/digama0/lean4lean
+- nanoda: https://github.com/ammkrn/nanoda_lib
+
+## 3. Exact claim / solution comparison
+
+Use `lake comparator` when GATTS has a stable, independently reviewed challenge module containing the exact intended theorem statements.
+
+The comparator should check:
+- challenge and solution theorem statements match;
+- permitted axioms are explicit;
+- the solution proof is kernel-checked;
+- paranoid mode accepts the proof with the configured independent checkers.
+
+Do not create a comparator target by copying the solution theorem statement into both sides without independent review. The challenge is a specification boundary, not a duplicate generated from the implementation.
+
+## 4. Dependency and trust-cone inspection
+
+Candidate tools:
+- lean4-dep-audit: trace a declaration's transitive dependencies to axioms, extern declarations, and native sources — https://github.com/levzlotnik/lean4-dep-audit
+- import-graph: inspect package/module import structure — https://github.com/leanprover-community/import-graph
+- Lean Atlas / Compass: visualize declaration dependencies and compute review cones — https://github.com/NyxFoundation/lean-atlas
+
+Use these to identify dependencies and prioritize review. A dependency graph is not a proof of semantic correspondence or source completeness.
+
+## 5. Formalization documentation
+
+When GATTS has a stable mathematical blueprint, use:
+- leanblueprint: https://github.com/PatrickMassot/leanblueprint
+- checkdecls: validate that blueprint `\\lean{...}` references resolve to declarations in the compiled project.
+- KnowTeX: optional dependency graph for source LaTeX/Markdown outside the Lean build — https://github.com/ElifUskuplu/KnowTex
+
+Suggested future commands after a blueprint exists:
+
+```bash
+lake build
+leanblueprint web
+leanblueprint checkdecls
+```
+
+Do not claim that blueprint prose is kernel-verified; the Lean declaration is authoritative.
+
+## 6. Search and proof-development assistance
+
+- LeanExplore: search existing Lean/Mathlib declarations before formalizing a lemma — https://github.com/lean-explore/lean-explore
+- ProofLoom: research workflow for proof-obligation-driven theory construction; use as an optional development methodology, not as a verifier — https://github.com/Trace231/ProofLoom
+- ProofPatch: statement review/pinning is a relevant research direction. Evaluate the actual upstream implementation and its maintenance/security status before making it a required CI dependency.
+- LeanTrail and paper-to-Lean alignment systems: use as review aids only; formal statement correctness and paper correspondence still require an independently reviewed challenge/specification.
+
+AI-generated proofs and tool suggestions are untrusted until compiled and checked. GATTS may schedule these tools; it must not promote their confidence scores into proof evidence.
+
+## 7. GATTS-specific use
+
+Apply the stack to:
+1. audit the migrated CBC, obligations, recovery, ranking, and CMI declarations;
+2. record theorem axiom/dependency reports;
+3. create reviewed challenge statements for selected recovery and soundness theorems;
+4. use independent checking on the newer toolchain lane;
+5. publish a LeanBlueprint only after the theorem statements and dependency graph stabilize.
+
+## 8. Not enabled yet
+
+The following are not yet mandatory dependencies:
+- comparator challenge files (no reviewed challenge suite has been committed);
+- LeanBlueprint / checkdecls (no blueprint has been authored);
+- Lean Atlas, KnowTeX, LeanExplore, ProofLoom, and ProofPatch automation;
+- any tool whose exact upstream project, release, or reproducible installation cannot be verified.
+
+The `ACE/SemantEq` labels from earlier brainstorming are not added as dependencies: no sufficiently unambiguous maintained upstream project was established for those names.
+
+## Trust rule
+
+GATTS is the adaptive orchestrator. A tool can propose a lemma, inspect dependencies, export declarations, or check proof terms. Only the declared proof checker establishes acceptance of the formal proposition; CAL separately validates evidence integrity and provenance; manuscript-to-formal correspondence remains a distinct obligation.
