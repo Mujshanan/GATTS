@@ -16,6 +16,7 @@ import GATTS.Abstention.FiniteWellFounded
 import GATTS.Abstention.RuntimeSafety
 import GATTS.Abstention.StatisticalCoverage
 import GATTS.Abstention.FiniteExchangeability
+import GATTS.Abstention.PermutationExchangeability
 
 open GATTS.CMI
 
@@ -24,4 +25,4 @@ def main : IO Unit := do
   IO.println s!"m+5 mismatch with no replacement: {reprStr (decideDisposition false none)}"
   IO.println s!"verified replacement: {reprStr (decideDisposition false (some (true, true)))}"
   IO.println s!"pressure-flux replacement pending audit: {reprStr (decideDisposition false none)}"
-  IO.println "AB-01 through AB-08 abstention, evidence lifecycle, and finite statistical assurance modules imported."
+  IO.println "AB-01 through AB-09a abstention, evidence lifecycle, and permutation-generated finite rank symmetry modules imported."
