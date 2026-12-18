@@ -112,8 +112,8 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (candidateDigest : String)
       (hBudget : s.stepsUsed < s.stepLimit) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .verifyRefutation,
-          lastErrorDigest := some candidateDigest,
+        {s with state := .verifyRefutation
+          lastErrorDigest := some candidateDigest
           stepsUsed := s.stepsUsed + 1}
 
   /-- Every proposer emits only a candidate proof; none can commit it. -/
@@ -129,8 +129,8 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (errorDigest : String)
       (hBudget : s.stepsUsed < s.stepLimit) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .sketchRepair,
-          lastErrorDigest := some errorDigest,
+        {s with state := .sketchRepair
+          lastErrorDigest := some errorDigest
           stepsUsed := s.stepsUsed + 1}
 
   | refutationRejected {s : Snapshot}
@@ -138,8 +138,8 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (errorDigest : String)
       (hBudget : s.stepsUsed < s.stepLimit) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .sketchRepair,
-          lastErrorDigest := some errorDigest,
+        {s with state := .sketchRepair
+          lastErrorDigest := some errorDigest
           stepsUsed := s.stepsUsed + 1}
 
   | repairToLLM {s : Snapshot}
@@ -159,7 +159,8 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (hBudget : s.stepsUsed < s.stepLimit)
       (proof : Claim) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .attestCommit, pendingVerdict := some .proved,
+        {s with state := .attestCommit
+          pendingVerdict := some .proved
           stepsUsed := s.stepsUsed + 1}
 
   /--
@@ -175,7 +176,8 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (hCertificateContract : certificate.contractDigest = contractDigest)
       (hBudget : s.stepsUsed < s.stepLimit) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .attestCommit, pendingVerdict := some .refuted,
+        {s with state := .attestCommit
+          pendingVerdict := some .refuted
           stepsUsed := s.stepsUsed + 1}
 
   | commitProof {s : Snapshot}
@@ -184,8 +186,10 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (hAudit : AuditAccepted s)
       (hBudget : s.stepsUsed < s.stepLimit) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .proved, pendingVerdict := none,
-          finalVerdict := some .proved, attemptStatus := .valid,
+        {s with state := .proved
+          pendingVerdict := none
+          finalVerdict := some .proved
+          attemptStatus := .valid
           stepsUsed := s.stepsUsed + 1}
 
   | commitRefutation {s : Snapshot}
@@ -194,8 +198,10 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (hAudit : AuditAccepted s)
       (hBudget : s.stepsUsed < s.stepLimit) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .refuted, pendingVerdict := none,
-          finalVerdict := some .refuted, attemptStatus := .valid,
+        {s with state := .refuted
+          pendingVerdict := none
+          finalVerdict := some .refuted
+          attemptStatus := .valid
           stepsUsed := s.stepsUsed + 1}
 
   /-- Contract/security failure invalidates the attempt, not the mathematical claim. -/
@@ -203,16 +209,20 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (hActive : isActive s.state)
       (reasonDigest : String) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .rejectFail, lastErrorDigest := some reasonDigest,
-          pendingVerdict := none, finalVerdict := none,
+        {s with state := .rejectFail
+          lastErrorDigest := some reasonDigest
+          pendingVerdict := none
+          finalVerdict := none
           attemptStatus := .invalid}
 
   | timeout {s : Snapshot}
       (hActive : isActive s.state)
       (reasonDigest : String) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .holdAbstain, lastErrorDigest := some reasonDigest,
-          pendingVerdict := none, finalVerdict := some .unknown,
+        {s with state := .holdAbstain
+          lastErrorDigest := some reasonDigest
+          pendingVerdict := none
+          finalVerdict := some .unknown
           attemptStatus := .incomplete}
 
   | stallObserved {s : Snapshot}
@@ -227,8 +237,10 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (hStalled : s.stallCount ≥ s.stallLimit)
       (reasonDigest : String) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .escalateHuman, lastErrorDigest := some reasonDigest,
-          pendingVerdict := none, finalVerdict := some .unknown,
+        {s with state := .escalateHuman
+          lastErrorDigest := some reasonDigest
+          pendingVerdict := none
+          finalVerdict := some .unknown
           attemptStatus := .incomplete}
 
 theorem no_step_from_proved
