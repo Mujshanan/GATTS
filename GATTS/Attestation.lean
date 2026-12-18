@@ -148,9 +148,11 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (hState : s.state = .verifyProof)
       (hGoal : s.goalDigest = goalDigest)
       (hContract : s.contractDigest = contractDigest)
+      (hBudget : s.stepsUsed < s.stepLimit)
       (proof : Claim) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .attestCommit, pendingVerdict := some .proved}
+        {s with state := .attestCommit, pendingVerdict := some .proved,
+          stepsUsed := s.stepsUsed + 1}
 
   /--
   A refutation must be a Lean proof of not Claim. A digest or failed test alone
@@ -160,9 +162,11 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (hState : s.state = .verifyRefutation)
       (hGoal : s.goalDigest = goalDigest)
       (hContract : s.contractDigest = contractDigest)
+      (hBudget : s.stepsUsed < s.stepLimit)
       (refutation : ¬ Claim) :
       Step Claim AuditAccepted goalDigest contractDigest s
-        {s with state := .attestCommit, pendingVerdict := some .refuted}
+        {s with state := .attestCommit, pendingVerdict := some .refuted,
+          stepsUsed := s.stepsUsed + 1}
 
   | commitProof {s : Snapshot}
       (hState : s.state = .attestCommit)
@@ -200,6 +204,13 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
         {s with state := .holdAbstain, lastErrorDigest := some reasonDigest,
           pendingVerdict := none, finalVerdict := some .unknown,
           attemptStatus := .incomplete}
+
+  | stallObserved {s : Snapshot}
+      (hActive : isActive s.state)
+      (hBudget : s.stepsUsed < s.stepLimit) :
+      Step Claim AuditAccepted goalDigest contractDigest s
+        {s with stallCount := s.stallCount + 1,
+          stepsUsed := s.stepsUsed + 1}
 
   | stallEscalate {s : Snapshot}
       (hActive : isActive s.state)
