@@ -1,0 +1,158 @@
+import GATTS.Attestation
+
+namespace GATTS.PRA.Fixtures
+
+open GATTS.PRA
+
+def easyClaim : Prop := 2 + 2 = 4
+
+theorem easyClaim_proved : easyClaim := by
+  decide
+
+def falseBoundaryClaim : Prop := ∀ n : Nat, n + 1 = n
+
+theorem falseBoundary_refuted : ¬ falseBoundaryClaim := by
+  intro h
+  have h0 : 0 + 1 = 0 := h 0
+  simp at h0
+
+def boundedFalseClaim : Prop :=
+  ∀ n : Nat, n ≤ 10 → n + 1 = n
+
+theorem boundedFalse_refuted : ¬ boundedFalseClaim := by
+  intro h
+  have h0 : 0 ≤ 10 := by decide
+  have hEq : 0 + 1 = 0 := h 0 h0
+  simp at hEq
+
+def boundedTrueClaim : Prop :=
+  ∀ n : Nat, n ≤ 10 → n + 1 ≤ 11
+
+theorem boundedTrue_proved : boundedTrueClaim := by
+  intro n hn
+  calc
+    n + 1 ≤ 10 + 1 := Nat.add_le_add_right hn 1
+    _ = 11 := by decide
+
+theorem outsideDomain_not_admissible : ¬ (11 ≤ 10) := by
+  decide
+
+def alwaysAudited : Snapshot → Prop := fun _ => True
+
+def proofReady : Snapshot :=
+  { goalDigest := "goal:easy-v1"
+    contractDigest := "contract:easy-v1"
+    state := .verifyProof
+    lastErrorDigest := none
+    pendingVerdict := none
+    finalVerdict := none
+    attemptStatus := .valid
+    stepsUsed := 1
+    stallCount := 0
+    stepLimit := 20
+    stallLimit := 3 }
+
+def proofPending : Snapshot :=
+  { proofReady with
+    state := .attestCommit
+    pendingVerdict := some .proved }
+
+def proofCommitted : Snapshot :=
+  { proofPending with
+    state := .proved
+    pendingVerdict := none
+    finalVerdict := some .proved }
+
+example :
+    Step easyClaim alwaysAudited "goal:easy-v1" "contract:easy-v1"
+      proofReady proofPending := by
+  exact Step.proofKernelAccepted rfl rfl rfl easyClaim_proved
+
+example :
+    Step easyClaim alwaysAudited "goal:easy-v1" "contract:easy-v1"
+      proofPending proofCommitted := by
+  exact Step.commitProof rfl rfl trivial (by decide)
+
+def refutationReady : Snapshot :=
+  { goalDigest := "goal:false-boundary-v1"
+    contractDigest := "contract:false-boundary-v1"
+    state := .verifyRefutation
+    lastErrorDigest := some "candidate:boundary-zero"
+    pendingVerdict := none
+    finalVerdict := none
+    attemptStatus := .valid
+    stepsUsed := 2
+    stallCount := 0
+    stepLimit := 20
+    stallLimit := 3 }
+
+def refutationPending : Snapshot :=
+  { refutationReady with
+    state := .attestCommit
+    pendingVerdict := some .refuted }
+
+def refutationCommitted : Snapshot :=
+  { refutationPending with
+    state := .refuted
+    pendingVerdict := none
+    finalVerdict := some .refuted }
+
+example :
+    Step falseBoundaryClaim alwaysAudited
+      "goal:false-boundary-v1" "contract:false-boundary-v1"
+      refutationReady refutationPending := by
+  exact Step.refutationKernelAccepted rfl rfl rfl falseBoundary_refuted
+
+example :
+    Step falseBoundaryClaim alwaysAudited
+      "goal:false-boundary-v1" "contract:false-boundary-v1"
+      refutationPending refutationCommitted := by
+  exact Step.commitRefutation rfl rfl trivial (by decide)
+
+def timeoutReady : Snapshot :=
+  { (initialSnapshot "goal:unresolved-v1" "contract:unresolved-v1" 5 2) with
+    state := .fastDecide
+    stepsUsed := 5 }
+
+def timeoutHeld : Snapshot :=
+  { timeoutReady with
+    state := .holdAbstain
+    lastErrorDigest := some "reason:budget-exhausted"
+    pendingVerdict := none
+    finalVerdict := some .unknown
+    attemptStatus := .incomplete }
+
+example :
+    Step easyClaim alwaysAudited "goal:unresolved-v1" "contract:unresolved-v1"
+      timeoutReady timeoutHeld := by
+  exact Step.timeout (by simp [isActive, timeoutReady, initialSnapshot])
+    "reason:budget-exhausted"
+
+def invalidReady : Snapshot :=
+  initialSnapshot "goal:substitution-v1" "contract:locked-v1" 5 2
+
+def invalidRejected : Snapshot :=
+  { invalidReady with
+    state := .rejectFail
+    lastErrorDigest := some "reason:goal-digest-mismatch"
+    pendingVerdict := none
+    finalVerdict := none
+    attemptStatus := .invalid }
+
+example :
+    Step easyClaim alwaysAudited "goal:original-v1" "contract:locked-v1"
+      invalidReady invalidRejected := by
+  exact Step.contractViolation (by simp [isActive, invalidReady, initialSnapshot])
+    "reason:goal-digest-mismatch"
+
+example
+    (s t : Snapshot)
+    (h : Step easyClaim alwaysAudited "g" "c" s t)
+    (hs : s.state = .refuted) : False :=
+  no_step_from_refuted h hs
+
+#print axioms easyClaim_proved
+#print axioms falseBoundary_refuted
+#print axioms boundedTrue_proved
+
+end GATTS.PRA.Fixtures
