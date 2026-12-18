@@ -14,6 +14,6 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          test: |
-            lake exe gatts
-            lake exe praFixtures
+          test: lake exe gatts
+      - name: Run PRA-001 typed conformance fixtures
+        run: lake exe praFixtures
