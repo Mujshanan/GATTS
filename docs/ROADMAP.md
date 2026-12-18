@@ -5,7 +5,14 @@
 - Reproduce Lean 4.19.0 build and executable checks in this repository.
 - Keep the CMI dependency graph and source correspondence labels explicitly provisional until source-derived witnesses exist.
 
-## Phase 1 — general adaptive computation
+## Phase 1 — PRA-001 attestation and general adaptive computation
+
+- Freeze the proof-search and three-valued attestation protocol in PRA-001.
+- Formalize the GeneralizedProofRepair transition model and terminal-state invariants.
+- Add typed proof/refutation fixtures, including bounded-domain and UNKNOWN cases.
+- Keep external contract, axiom-audit, signature, nonce, and ledger checks as independently implemented predicates; do not model them as trusted proposer claims.
+
+## Phase 1A — general adaptive computation
 Define a problem-independent model with:
 - claim and obligation identifiers;
 - candidate computational actions;
