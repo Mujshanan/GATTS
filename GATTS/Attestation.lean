@@ -210,7 +210,7 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
   | commitProof {s : Snapshot}
       (hState : s.state = .attestCommit)
       (hPending : s.pendingVerdict = some .proved)
-      (hEvidence : s.pendingEvidenceDigest.isSome)
+      (hEvidence : s.pendingEvidenceDigest ≠ none)
       (hAudit : AuditAccepted s)
       (hBudget : s.stepsUsed < s.stepLimit) :
       Step Claim AuditAccepted goalDigest contractDigest s
