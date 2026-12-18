@@ -37,6 +37,9 @@ theorem boundedTrue_proved : boundedTrueClaim := by
 theorem outsideDomain_not_admissible : ¬ (11 ≤ 10) := by
   decide
 
+theorem boundedTrue_has_no_refutation (h : ¬ boundedTrueClaim) : False :=
+  h boundedTrue_proved
+
 def alwaysAudited : Snapshot → Prop := fun _ => True
 
 def proofReady : Snapshot :=
@@ -55,7 +58,8 @@ def proofReady : Snapshot :=
 def proofPending : Snapshot :=
   { proofReady with
     state := .attestCommit
-    pendingVerdict := some .proved }
+    pendingVerdict := some .proved
+    stepsUsed := proofReady.stepsUsed + 1 }
 
 def proofCommitted : Snapshot :=
   { proofPending with
@@ -66,7 +70,7 @@ def proofCommitted : Snapshot :=
 example :
     Step easyClaim alwaysAudited "goal:easy-v1" "contract:easy-v1"
       proofReady proofPending := by
-  exact Step.proofKernelAccepted rfl rfl rfl easyClaim_proved
+  exact Step.proofKernelAccepted rfl rfl rfl (by decide) easyClaim_proved
 
 example :
     Step easyClaim alwaysAudited "goal:easy-v1" "contract:easy-v1"
@@ -89,7 +93,8 @@ def refutationReady : Snapshot :=
 def refutationPending : Snapshot :=
   { refutationReady with
     state := .attestCommit
-    pendingVerdict := some .refuted }
+    pendingVerdict := some .refuted
+    stepsUsed := refutationReady.stepsUsed + 1 }
 
 def refutationCommitted : Snapshot :=
   { refutationPending with
@@ -101,7 +106,7 @@ example :
     Step falseBoundaryClaim alwaysAudited
       "goal:false-boundary-v1" "contract:false-boundary-v1"
       refutationReady refutationPending := by
-  exact Step.refutationKernelAccepted rfl rfl rfl falseBoundary_refuted
+  exact Step.refutationKernelAccepted rfl rfl rfl (by decide) falseBoundary_refuted
 
 example :
     Step falseBoundaryClaim alwaysAudited
@@ -145,6 +150,27 @@ example :
   exact Step.contractViolation (by simp [isActive, invalidReady, initialSnapshot])
     "reason:goal-digest-mismatch"
 
+
+def stalledReady : Snapshot :=
+  { (initialSnapshot "goal:stalled-v1" "contract:stalled-v1" 10 3) with
+    state := .sketchRepair
+    stepsUsed := 2
+    stallCount := 3 }
+
+def stalledEscalated : Snapshot :=
+  { stalledReady with
+    state := .escalateHuman
+    lastErrorDigest := some "reason:stall-limit"
+    pendingVerdict := none
+    finalVerdict := some .unknown
+    attemptStatus := .incomplete }
+
+example :
+    Step easyClaim alwaysAudited "goal:stalled-v1" "contract:stalled-v1"
+      stalledReady stalledEscalated := by
+  exact Step.stallEscalate (by simp [isActive, stalledReady, initialSnapshot])
+    (by decide) "reason:stall-limit"
+
 example
     (s t : Snapshot)
     (h : Step easyClaim alwaysAudited "g" "c" s t)
@@ -154,5 +180,7 @@ example
 #print axioms easyClaim_proved
 #print axioms falseBoundary_refuted
 #print axioms boundedTrue_proved
+#print axioms boundedFalse_refuted
+#print axioms boundedTrue_has_no_refutation
 
 end GATTS.PRA.Fixtures
