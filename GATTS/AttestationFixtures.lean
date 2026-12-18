@@ -74,7 +74,8 @@ def proofCommitted : Snapshot :=
 example :
     Step easyClaim alwaysAudited "goal:easy-v1" "contract:easy-v1"
       proofReady proofPending := by
-  exact Step.proofKernelAccepted rfl rfl rfl (by decide) "proof:easy-v1" easyClaim_proved
+  have hBudget : proofReady.stepsUsed < proofReady.stepLimit := by decide
+  exact Step.proofKernelAccepted rfl rfl rfl hBudget "proof:easy-v1" easyClaim_proved
 
 example :
     Step easyClaim alwaysAudited "goal:easy-v1" "contract:easy-v1"
@@ -120,7 +121,8 @@ example :
     Step falseBoundaryClaim alwaysAudited
       "goal:false-boundary-v1" "contract:false-boundary-v1"
       refutationReady refutationPending := by
-  exact Step.refutationKernelAccepted rfl rfl rfl falseBoundaryCertificate rfl rfl (by decide)
+  have hBudget : refutationReady.stepsUsed < refutationReady.stepLimit := by decide
+  exact Step.refutationKernelAccepted rfl rfl rfl falseBoundaryCertificate rfl rfl hBudget
 
 example :
     Step falseBoundaryClaim alwaysAudited
