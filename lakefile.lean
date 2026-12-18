@@ -9,5 +9,5 @@ lean_lib GATTS
 lean_exe gatts where
   root := `Main
 
-lean_exe pra-fixtures where
+lean_exe praFixtures where
   root := `GATTS.AttestationFixtures
