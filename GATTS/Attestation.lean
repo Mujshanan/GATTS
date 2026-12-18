@@ -271,7 +271,7 @@ theorem rejectFail_has_no_claim_verdict
     (h : Step Claim AuditAccepted goalDigest contractDigest s t)
     (ht : t.state = .rejectFail) :
     t.finalVerdict = none ∧ t.attemptStatus = .invalid := by
-  cases h <;> simp_all
+  cases h <;> simp_all [replaceSnapshot]
 
 inductive GateVerdict where
   | fail
