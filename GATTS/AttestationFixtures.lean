@@ -87,6 +87,7 @@ def refutationReady : Snapshot :=
     state := .verifyRefutation
     lastErrorDigest := some "candidate:boundary-zero"
     pendingVerdict := none
+    pendingEvidenceDigest := none
     finalVerdict := none
     attemptStatus := .valid
     stepsUsed := 2
