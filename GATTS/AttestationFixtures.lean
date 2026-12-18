@@ -7,7 +7,7 @@ open GATTS.PRA
 def easyClaim : Prop := 2 + 2 = 4
 
 theorem easyClaim_proved : easyClaim := by
-  decide
+  rfl
 
 def falseBoundaryClaim : Prop := ∀ n : Nat, n + 1 = n
 
@@ -190,6 +190,7 @@ example
 #print axioms boundedTrue_proved
 #print axioms boundedFalse_refuted
 #print axioms boundedTrue_has_no_refutation
+#print axioms outsideDomain_not_admissible
 
 end GATTS.PRA.Fixtures
 
