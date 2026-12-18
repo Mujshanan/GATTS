@@ -14,5 +14,8 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          test: |
-            lake exe gatts
+          test: lake exe gatts
+      - name: Run PRA-001 typed conformance fixtures
+        run: lake exe praFixtures
+      - name: Check positive and negative sorryAx fixtures
+        run: python3 scripts/check_sorryax_fixture.py
