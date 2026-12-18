@@ -55,6 +55,14 @@ structure Snapshot where
   stallLimit : Nat
   deriving DecidableEq, Repr
 
+structure RefutationCertificate (Claim : Prop) where
+  /-- Kernel-checkable proof that the exact proposition is false. -/
+  refutation : ¬ Claim
+  /-- Provenance identifiers; authenticity is checked by the external audit. -/
+  witnessDigest : String
+  goalDigest : String
+  contractDigest : String
+
 def initialSnapshot (goalDigest contractDigest : String)
     (stepLimit stallLimit : Nat) : Snapshot :=
   { goalDigest := goalDigest
@@ -162,8 +170,10 @@ inductive Step (Claim : Prop) (AuditAccepted : Snapshot → Prop)
       (hState : s.state = .verifyRefutation)
       (hGoal : s.goalDigest = goalDigest)
       (hContract : s.contractDigest = contractDigest)
-      (hBudget : s.stepsUsed < s.stepLimit)
-      (refutation : ¬ Claim) :
+      (certificate : RefutationCertificate Claim)
+      (hCertificateGoal : certificate.goalDigest = goalDigest)
+      (hCertificateContract : certificate.contractDigest = contractDigest)
+      (hBudget : s.stepsUsed < s.stepLimit) :
       Step Claim AuditAccepted goalDigest contractDigest s
         {s with state := .attestCommit, pendingVerdict := some .refuted,
           stepsUsed := s.stepsUsed + 1}
