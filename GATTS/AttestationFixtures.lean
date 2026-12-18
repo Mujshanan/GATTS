@@ -65,7 +65,8 @@ def proofCommitted : Snapshot :=
   { proofPending with
     state := .proved
     pendingVerdict := none
-    finalVerdict := some .proved }
+    finalVerdict := some .proved
+    stepsUsed := proofPending.stepsUsed + 1 }
 
 example :
     Step easyClaim alwaysAudited "goal:easy-v1" "contract:easy-v1"
@@ -106,7 +107,8 @@ def refutationCommitted : Snapshot :=
   { refutationPending with
     state := .refuted
     pendingVerdict := none
-    finalVerdict := some .refuted }
+    finalVerdict := some .refuted
+    stepsUsed := refutationPending.stepsUsed + 1 }
 
 example :
     Step falseBoundaryClaim alwaysAudited
