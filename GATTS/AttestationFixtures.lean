@@ -48,6 +48,7 @@ def proofReady : Snapshot :=
     state := .verifyProof
     lastErrorDigest := none
     pendingVerdict := none
+    pendingEvidenceDigest := none
     finalVerdict := none
     attemptStatus := .valid
     stepsUsed := 1
@@ -59,6 +60,7 @@ def proofPending : Snapshot :=
   { proofReady with
     state := .attestCommit
     pendingVerdict := some .proved
+    pendingEvidenceDigest := some "proof:easy-v1"
     stepsUsed := proofReady.stepsUsed + 1 }
 
 def proofCommitted : Snapshot :=
@@ -66,17 +68,18 @@ def proofCommitted : Snapshot :=
     state := .proved
     pendingVerdict := none
     finalVerdict := some .proved
+    pendingEvidenceDigest := none
     stepsUsed := proofPending.stepsUsed + 1 }
 
 example :
     Step easyClaim alwaysAudited "goal:easy-v1" "contract:easy-v1"
       proofReady proofPending := by
-  exact Step.proofKernelAccepted rfl rfl rfl (by decide) easyClaim_proved
+  exact Step.proofKernelAccepted rfl rfl rfl (by decide) "proof:easy-v1" easyClaim_proved
 
 example :
     Step easyClaim alwaysAudited "goal:easy-v1" "contract:easy-v1"
       proofPending proofCommitted := by
-  exact Step.commitProof rfl rfl trivial (by decide)
+  exact Step.commitProof rfl rfl (by simp [proofPending]) trivial (by decide)
 
 def refutationReady : Snapshot :=
   { goalDigest := "goal:false-boundary-v1"
@@ -101,6 +104,7 @@ def refutationPending : Snapshot :=
   { refutationReady with
     state := .attestCommit
     pendingVerdict := some .refuted
+    pendingEvidenceDigest := some "witness:zero"
     stepsUsed := refutationReady.stepsUsed + 1 }
 
 def refutationCommitted : Snapshot :=
@@ -108,6 +112,7 @@ def refutationCommitted : Snapshot :=
     state := .refuted
     pendingVerdict := none
     finalVerdict := some .refuted
+    pendingEvidenceDigest := none
     stepsUsed := refutationPending.stepsUsed + 1 }
 
 example :
@@ -120,7 +125,7 @@ example :
     Step falseBoundaryClaim alwaysAudited
       "goal:false-boundary-v1" "contract:false-boundary-v1"
       refutationPending refutationCommitted := by
-  exact Step.commitRefutation rfl rfl trivial (by decide)
+  exact Step.commitRefutation rfl rfl (by simp [refutationPending]) trivial (by decide)
 
 def timeoutReady : Snapshot :=
   { (initialSnapshot "goal:unresolved-v1" "contract:unresolved-v1" 5 2) with
