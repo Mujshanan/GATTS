@@ -184,3 +184,6 @@ example
 #print axioms boundedTrue_has_no_refutation
 
 end GATTS.PRA.Fixtures
+
+def main : IO Unit := do
+  IO.println "PRA-001 typed proof and refutation fixtures loaded."
