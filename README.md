@@ -51,6 +51,10 @@ lake exe gatts
 5. Define a versioned certificate interface with CAP and CAL.
 6. Add non-CMI benchmarks and fixed-budget comparisons.
 
+## PRA-001 proof attestation
+
+The first PRA-001 reference model is in [GATTS/Attestation.lean](GATTS/Attestation.lean), with typed positive, negative, bounded-domain, timeout, and contract-violation fixtures in [GATTS/AttestationFixtures.lean](GATTS/AttestationFixtures.lean). The normative protocol draft is [docs/PRA-001.md](docs/PRA-001.md). Proposers remain untrusted; final PROVED/REFUTED admission is conditional on the external audit predicate. This Lean model does not implement cryptographic envelope verification, axiom-closure scanning, or the production ledger.
+
 ## Lean tooling
 
 See [Lean tooling and verification stack](docs/LEAN_TOOLING.md). The pinned Lean 4.19.0 build remains the compatibility baseline. A separate Lean 4.35.0 `lake check --paranoid` CI lane is enabled:
