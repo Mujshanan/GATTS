@@ -90,6 +90,12 @@ def refutationReady : Snapshot :=
     stepLimit := 20
     stallLimit := 3 }
 
+def falseBoundaryCertificate : RefutationCertificate falseBoundaryClaim :=
+  { refutation := falseBoundary_refuted
+    witnessDigest := "witness:zero"
+    goalDigest := "goal:false-boundary-v1"
+    contractDigest := "contract:false-boundary-v1" }
+
 def refutationPending : Snapshot :=
   { refutationReady with
     state := .attestCommit
@@ -106,7 +112,7 @@ example :
     Step falseBoundaryClaim alwaysAudited
       "goal:false-boundary-v1" "contract:false-boundary-v1"
       refutationReady refutationPending := by
-  exact Step.refutationKernelAccepted rfl rfl rfl (by decide) falseBoundary_refuted
+  exact Step.refutationKernelAccepted rfl rfl rfl falseBoundaryCertificate rfl rfl (by decide)
 
 example :
     Step falseBoundaryClaim alwaysAudited
