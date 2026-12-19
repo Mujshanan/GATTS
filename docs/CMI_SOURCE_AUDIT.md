@@ -70,3 +70,32 @@ Until those edges and correspondence propositions are checked against the exact 
 ## Scope limitation
 
 This audit concerns two sampled intermediate estimates only. It does not decide whether the announced Navier–Stokes theorem is true or false, whether the complete proof succeeds, or whether the two discrepancies affect the final conclusion.
+
+
+## Follow-up audit clarification — 2026-12-19
+
+This addendum preserves the original sampled-statement findings while recording later source-level consumer tracing from the retained source repository.
+
+### Pressure flux: endpoint consumer clarified
+
+The Lean pressure-flux theorem `NavierStokesR3.PressureFlux.exists_uniform_actual_pressure_flux_bound` is consumed directly by `WholeSpaceUniqueness.classical_uniqueness_on_Icc`, and its resulting envelope is passed to `WholeSpaceComparisonClosure.eq_of_pressure_flux_bound`. The closure is written to consume that Lean envelope, combining it with the localized Sobolev, energy, and other flux estimates. Therefore the RHS difference from manuscript equation (10.19) is a correspondence/documentation audit item, but is **not by itself a demonstrated missing implication in the formal C closure**. The pressure-recovery and commutator derivation still requires independent assumption-level review.
+
+### Inverse estimate: shared machinery traced; endpoint attribution open
+
+The `m+5` loss is consumed by the full-jet inverse estimate and downstream Fourier/gauge/mean regularity machinery. The source-level audit has not established a theorem-use path from the specific temporal-inverse consumer to the selected candidate assembly or either terminal C/D declaration. Module imports are not counted as dependency edges. The manuscript `m+4` claim therefore remains a genuine named-statement mismatch, with endpoint impact **unclassified**.
+
+### Correction analytic step: expanded source-observed proof spine
+
+The retained source branch `Mujshanan/NS-3D-Research@ gatts-cmi-foundation` records the constructor route through `ActualParticularCycleData.actual_data`, `ActualCyclePreservation.particularData`, `waveData_of_particular`, `stepData_of_waves`, `stepData_of_particular`, `stepResult_of_particular`, and `CorrectionAnalyticStep.step`. It identifies the eight major analytic-step operations and expands covariance assembly, signed covariance, wave-stage mean gain, cross-defect promotion, temporal/rank reconstruction, alias refresh, and final-block estimates. This is a source-observed multi-level DAG description, not an authenticated complete dependency graph.
+
+### Migration gap and repair branch
+
+The original source branch contains `GATTS/CMICSourceTrace.lean`, but the GATTS `main` branch did not contain or import that module. It has now been copied unchanged and imported on branch `cmi/migrate-source-trace-and-progress`. CI must compile the migrated module before this migration repair is considered verified. Its strings remain audit locators, not authenticated Lean proof terms.
+
+### Current verdict
+
+- Pressure-flux consumer: traced; RHS manuscript correspondence remains open, but no direct formal closure gap has been demonstrated.
+- Inverse (m+4/m+5): statement mismatch reproduced; C/D endpoint impact open.
+- Correction analytic step: multi-level source trace exists; transitive premise closure and elaborated dependency completeness remain open.
+- C endpoint and D endpoint certificates: not instantiated.
+- Overall CMI endpoint disposition: **ABSTAIN / not established here**.
