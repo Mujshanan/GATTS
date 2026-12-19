@@ -148,3 +148,87 @@ Not established:
 The next highest-value task is to expand the lower-level contracts of `harmonic_covariance_increment_sum_mem`, `remainder_sum_mem`, `gaugeWaveStage_mean_from_covariance`, `temporalIncrement_moving`, `rankIncrement_moving`, and the `GaugeAliasDecay` estimates. In parallel, the extracted elaborated dependency graph must be compared against the source-observed ledger.
 
 **Disposition remains: ABSTAIN.**
+
+
+## 9. Third-level covariance expansion: slot disjointness and fixed overlap
+
+A further pass over the same pinned `LabelSumBounds.lean` blob (SHA `3e0b68b2448e747e24a5dcdb841ada543e6a8a41`) inspected the declarations at lines 372, 466, 513, 523, 563, 599, and 624.
+
+### 9.1 Cross-label terms vanish geometrically
+
+`SupportedOscillations` requires every nonzero value of a label's oscillation to lie simultaneously in:
+- the closed localization window associated with that label; and
+- the lifted support of its native slot.
+
+`supported_cross_product_zero` combines those two support witnesses with the slot system's disjointness theorem. For distinct labels, a product of one component from each oscillation must be zero.
+
+`supported_covariance_fieldSum_eq` then uses label injectivity to turn distinct labels into distinct slot labels. It proves that the covariance of the two finite field sums is exactly the sum of the same-label covariances. This is the formal point at which cross-label interactions are removed; it is not an assumption that the covariance sum is diagonal.
+
+### 9.2 The finite sum does not pay for total label count
+
+`window_sum_memClass` controls a finite label sum using the window geometry and a fixed overlap estimate. Its derivative bound carries the explicit factor **2250**, not the cardinality of the active label set. The proof uses:
+- injective labels and positive label levels;
+- continuity of the localization window;
+- support of each summand inside its label's closed window;
+- uniform derivative/majorant bounds for each summand.
+
+Thus the sum remains controlled when the number of active labels varies, provided the fixed geometric overlap hypotheses hold.
+
+### 9.3 Same-label harmonic covariance estimate
+
+`uniform_mixedBlockCovariance` reduces the block covariance to a real angular product estimate. Its premises include:
+- band limitation of the first block;
+- matching frequency, phase, and angular frequency for the second block;
+- uniform wave-class bounds for both velocity coefficient families;
+- nonnegative and at-most-one partition weights;
+- nonzero angular frequency.
+
+The internal route passes through `uniform_realAngularProduct`, `uniform_angularProduct`, and the finite Fourier coefficient sum. The source comments explicitly note that angular integration is evaluated before slow derivatives, avoiding a phase-derivative or carrier-frequency loss in this estimate.
+
+### 9.4 Reassembled covariance theorem
+
+`harmonic_covariance_sum_mem` combines the same-label harmonic estimate with `supported_covariance_sum_mem`. The latter uses:
+- `supported_covariance_fieldSum_eq` to establish diagonalization from disjoint supports;
+- `covariance_window_support` to place each nonzero same-label covariance in its closed window;
+- `window_sum_memClass` to sum the localized classes with the fixed overlap constant.
+
+Finally, `harmonic_covariance_increment_sum_mem` applies this sum theorem to the old/correction cross term and correction self-term, uses covariance symmetry for the reverse cross term, and closes with the exact bilinear covariance increment identity.
+
+### 9.5 Expanded covariance dependency chain
+
+```text
+native-slot support + closed-window support
+                 |
+                 v
+       cross-label product = 0
+                 |
+                 v
+ covariance(fieldSum, fieldSum)
+       = sum same-label covariance
+                 |
+                 v
+ same-label harmonic coefficient bound
+                 |
+                 v
+ window-localized sum bound (factor 2250)
+                 |
+                 v
+ harmonic_covariance_sum_mem
+                 |
+                 +---- old × correction
+                 +---- correction × old
+                 +---- correction × correction
+                 |
+                 v
+ exact covariance increment identity
+                 |
+                 v
+ harmonic_covariance_increment_sum_mem
+                 |
+                 v
+ assembledCovarianceIncrement_mem
+```
+
+This expansion establishes a source-observed mathematical route for the covariance sum and its increment. It does **not** yet expand all supporting estimates inside the uniform Fourier coefficient bounds, slot-geometry construction, or the upstream native support witnesses. It also does not provide the elaborated dependency graph.
+
+**Newly narrowed frontier:** the covariance sum's key structural argument is now traced through support-induced diagonalization and a fixed overlap estimate. Remaining covariance work is concentrated in the coefficient/support witness constructors and their lower-level regularity bounds.
