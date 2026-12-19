@@ -17,7 +17,7 @@ Base: `main` at `65bf97d29dd2e6f4c035de26a23f1cac8b96e878`
 | Local proof-carrying soundness | 100% | Conditional theorem formalized |
 | Global well-founded recovery | 100% | Conditional soundness theorem formalized |
 | Finite rank producer/checker | 100% | Finite supplied-graph ranking and cycle regression formalized |
-| CMI source-observed T2 trace | 75% | Principal C path and multiple second-level dependency contracts reproduced at the pinned upstream revision; full closure incomplete |
+| CMI source-observed T2 trace | 78% | Covariance diagonalization, fixed overlap bound, and multiple second-level dependency contracts reproduced; full closure incomplete |
 | T2 elaborated dependency completeness | 20% | Manual source ledger exists; independent extraction/completeness proof absent |
 | Inverse estimate correspondence | 25% | (m+4/m+5) mismatch reproduced; endpoint path attribution unresolved |
 | Pressure-flux audit | 75% | Actual C consumer and closure traced; independent derivation assumptions still need review |
@@ -30,7 +30,7 @@ Base: `main` at `65bf97d29dd2e6f4c035de26a23f1cac8b96e878`
 - <badge color="success">100%</badge> **CBC vectors:** shared nine-case fixture and cross-runtime generation path.
 - <badge color="success">100%</badge> **Well-founded theorem:** global soundness conditional on rank, dependency closure, and proof-carrying witnesses.
 - <badge color="success">100%</badge> **Finite rank checking:** Kahn-style producer plus kernel-checked acceptance for the declared graph.
-- <badge color="info">75%</badge> **CMI T2 source trace:** covariance assembly, signed covariance split, wave-stage premise contract, temporal/rank primitive reconstruction, and alias-refresh consumers have been reproduced from pinned source.
+- <badge color="info">78%</badge> **CMI T2 source trace:** covariance support-induced diagonalization and fixed overlap control (factor 2,250), signed covariance split, wave-stage premise contract, temporal/rank reconstruction, and alias-refresh consumers have been reproduced from pinned source.
 - <badge color="warning">20%</badge> **T2 completeness:** source locators are still strings; the actual compiled dependency closure is not yet proven complete.
 - <badge color="warning">75%</badge> **Pressure flux:** formal C closure consumes the Lean envelope; paper-to-code correspondence and premise audit remain.
 - <badge color="danger">0%</badge> **Endpoint certificates:** neither whole-space C nor periodic D is independently certified by GATTS–CMI.
@@ -52,7 +52,7 @@ This branch:
 1. Adds `GATTS/CMICSourceTrace.lean` unchanged from the retained source branch.
 2. Adds `import GATTS.CMICSourceTrace` to `Main.lean`.
 3. Updates `docs/CMI_SOURCE_AUDIT.md` with the refined pressure-flux consumer finding, inverse-estimate boundary, analytic-step trace, and migration gap.
-4. Adds [`docs/CMI_T2_EXPANSION.md`](CMI_T2_EXPANSION.md), recording pinned source blob IDs, exact theorem premises, and the second-level dependency frontier.
+4. Adds [`docs/CMI_T2_EXPANSION.md`](CMI_T2_EXPANSION.md), recording pinned source blob IDs, exact theorem premises, the second-level dependency frontier, and the third-level covariance support/overlap route.
 
 The original `NS-3D-Research` source branch was not modified by this migration.
 
@@ -68,12 +68,13 @@ The original `NS-3D-Research` source branch was not modified by this migration.
 | Correction StepData 20-field inventory | Lean bookkeeping checked |
 | Correction StepResult 8-field inventory | Lean bookkeeping checked |
 | Main analytic-step operations | Source-observed |
-| Particular covariance and harmonic-sum caller contract | Second-level source-observed |
+| Particular covariance: support diagonalization and fixed-overlap summation | Third-level source-observed |
 | Signed covariance increment/remainder split | Second-level source-observed |
 | First wave-stage premise contract | Second-level source-observed |
 | Temporal/rank primitive reconstruction | Second-level source-observed |
 | Alias refresh and gauge-estimate consumers | Second-level source-observed |
-| Lower-level harmonic covariance and signed remainder proofs | Open |
+| Uniform Fourier coefficient and native support witness constructors | Open
+| Signed remainder sum and lower support/bound chain | Open |
 | Gauge debt, temporal/rank increment, and alias-decay internals | Open |
 | All helper premises and implicit/generated dependencies | Open |
 | Compare against elaborated upstream dependency graph | Open |
@@ -82,7 +83,7 @@ The original `NS-3D-Research` source branch was not modified by this migration.
 
 ## Next gates
 
-1. **Lower-level T2:** expand `harmonic_covariance_increment_sum_mem`, `remainder_sum_mem`, `gaugeWaveStage_mean_from_covariance`, `temporalIncrement_moving`, `rankIncrement_moving`, and `GaugeAliasDecay` estimates.
+1. **Lower-level T2:** expand the uniform Fourier coefficient and native support witnesses, `remainder_sum_mem`, `gaugeWaveStage_mean_from_covariance`, `temporalIncrement_moving`, `rankIncrement_moving`, and `GaugeAliasDecay` estimates.
 2. **Completeness:** extract dependencies from the pinned upstream Lean build and compare them with the manually recorded graph; imports alone are not edges.
 3. **T4 correspondence:** instantiate exact C and D propositions from pinned upstream declarations and prove formal-to-target correspondence.
 4. **Endpoint:** issue a certificate only after proof, source, dependency, and correspondence obligations all close.
