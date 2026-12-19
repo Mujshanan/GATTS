@@ -8,6 +8,7 @@ import GATTS.RankChecker
 import GATTS.TopologicalProducer
 import GATTS.ClaimSemantics
 import GATTS.CMIApplication
+import GATTS.CMICSourceTrace
 
 open GATTS.CMI
 
